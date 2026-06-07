@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار الفصل الرابع: نظم التصحيح الإلكتروني</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        h1, h2, h3 {
+            text-align: center;
+            color: #2c3e50;
+            line-height: 1.5;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        .question-card {
+            background: #f9f9f9;
+            margin-bottom: 20px;
+            padding: 15px;
+            border-right: 5px solid #3498db;
+            border-radius: 5px;
+        }
+        .question-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+        .options label {
+            display: block;
+            font-weight: normal;
+            margin-bottom: 8px;
+            cursor: pointer;
+        }
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 18px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        .btn:hover {
+            background-color: #2ecc71;
+        }
+        #quiz-section, #result-section {
+            display: none;
+        }
+        .result-box {
+            text-align: center;
+            padding: 30px;
+            background: #e8f8f5;
+            border: 2px solid #27ae60;
+            border-radius: 10px;
+        }
+        .score {
+            font-size: 40px;
+            font-weight: bold;
+            color: #27ae60;
+        }
+        #auto-send-msg {
+            font-weight: bold;
+            margin-top: 20px;
+            font-size: 18px;
+        }
+        /* تصميم قسم التغذية الراجعة */
+        #detailed-feedback-container {
+            margin-top: 30px;
+            text-align: right;
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+        }
+        .error-item {
+            background: #fdf2f2;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            border-right: 5px solid #e74c3c;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>اختبار الفصل الرابع: نظم التصحيح الإلكتروني (E-Correction Systems)</h1>
+    
+    <!-- قسم تسجيل بيانات الطالب -->
+    <div id="student-info-section">
+        <h3>برجاء تسجيل بياناتك لبدء الاختبار</h3>
+        <div class="form-group">
+            <label for="studentName">اسم الطالب الرباعي:</label>
+            <input type="text" id="studentName" required placeholder="أدخل اسمك هنا">
+        </div>
+        <button class="btn" onclick="startQuiz()">ابدأ الاختبار</button>
+    </div>
+
+    <!-- قسم الأسئلة -->
+    <div id="quiz-section">
+        <h2 id="welcome-msg"></h2>
+        <div id="questions-container"></div>
+        <button class="btn" onclick="submitQuiz()">إنهاء الاختبار وإظهار النتيجة</button>
+    </div>
+
+    <!-- قسم النتيجة -->
+    <div id="result-section">
+        <div class="result-box">
+            <h2>اكتمل الاختبار!</h2>
+            <p>نتيجتك هي:</p>
+            <div class="score" id="score-display">0 / 50</div>
+            <p id="feedback-msg"></p>
+            <p id="auto-send-msg"></p>
+        </div>
+        
+        <!-- قسم التغذية الراجعة -->
+        <div id="detailed-feedback-container" style="display: none;"></div>
+    </div>
+</div>
+
+<script>
+    // بنك الأسئلة (50 سؤال) - الفصل الرابع: نظم التصحيح الإلكتروني
+    const questionsData = [
+        // قسم: صح وخطأ (25 سؤال)
+        { type: 'tf', text: '1. تُعرف تقنية الاختبارات التي تستخدم أنظمة تصحيح إلكتروني بأنها تعتمد على التعرف الضوئي على العلامات (OMR).', answer: 'true' },
+        { type: 'tf', text: '2. تنقسم أنظمة التصحيح الإلكتروني في مجال (OMR) إلى ثلاثة أنواع رئيسية.', answer: 'false' },
+        { type: 'tf', text: '3. الأنظمة التي تعتمد على المكون المادي (Hardware) تتكون بالأساس من جهاز ماسح ضوئي ذي تغذية ذاتية بالورق.', answer: 'true' },
+        { type: 'tf', text: '4. في الأنظمة التي تعتمد على المكون المادي، يعد استخدام برنامج حاسب لإدارة عملية المسح أمراً إجبارياً لا يمكن الاستغناء عنه.', answer: 'false' },
+        { type: 'tf', text: '5. تعتبر شركة "Scantron" من أشهر الشركات المنتجة للأنظمة التي تعتمد على المكون المادي.', answer: 'true' },
+        { type: 'tf', text: '6. الأنظمة التي تعتمد على المكونات البرمجية (Software) لا تحتاج إلى ماسح ضوئي على الإطلاق.', answer: 'false' },
+        { type: 'tf', text: '7. برنامج "Remark Office OMR" هو أحد أشهر البرامج التي تنتجها شركة Gravic للتصحيح الإلكتروني.', answer: 'true' },
+        { type: 'tf', text: '8. من مميزات الأنظمة المعتمدة على المكون المادي (Hardware) الموثوقية العالية والتأكيد.', answer: 'true' },
+        { type: 'tf', text: '9. الأنظمة المعتمدة على المكون المادي تفتقر دائماً لخيار التصحيح الذاتي (Self score option).', answer: 'false' },
+        { type: 'tf', text: '10. تقوم بعض الأنظمة المعتمدة على المكون المادي بطباعة درجة الطالب على نموذج الإجابة.', answer: 'true' },
+        { type: 'tf', text: '11. في الأنظمة المعتمدة على المكون المادي، تزيد احتمالية الخطأ أو التلاعب في استجابات الطلاب.', answer: 'false' },
+        { type: 'tf', text: '12. قلة التدخل البشري في الأنظمة المعتمدة على المكون المادي تجعل من السهولة اختيار من يقوم بالتصحيح.', answer: 'true' },
+        { type: 'tf', text: '13. من عيوب الأنظمة المعتمدة على المكون المادي التكلفة الاقتصادية المنخفضة لشراء نماذج الإجابة.', answer: 'false' },
+        { type: 'tf', text: '14. تتيح الأنظمة المعتمدة على المكون المادي مرونة عالية في تصميم ورقة الإجابة لتناسب أي اختبار بسهولة.', answer: 'false' },
+        { type: 'tf', text: '15. في الأنظمة المعتمدة على المكون المادي، إذا تلف جهاز الماسح الضوئي يتوقف النظام بالكامل وقد لا يستبدل إلا بنفس الطراز.', answer: 'true' },
+        { type: 'tf', text: '16. قدرة الأنظمة المعتمدة على المكون المادي في تحليل استجابات الطلاب وإصدار التقارير تفوق إمكانات الأنظمة البرمجية.', answer: 'false' },
+        { type: 'tf', text: '17. الأنظمة المعتمدة على المكونات البرمجية (Software) تمتاز بالاقتصاد في التكلفة والمرونة العالية.', answer: 'true' },
+        { type: 'tf', text: '18. في الأنظمة البرمجية، يمكن استخدام برنامج مثل Word لتصميم نموذج ورقة الإجابة.', answer: 'true' },
+        { type: 'tf', text: '19. تشترط الأنظمة البرمجية توفر ورق من نوع خاص لطباعة نماذج الإجابة ولا تقبل الورق العادي.', answer: 'false' },
+        { type: 'tf', text: '20. يمكن تحديث وتطوير الأنظمة البرمجية بسهولة إما عبر الشبكة أو بشراء ماسح ضوئي أعلى كفاءة.', answer: 'true' },
+        { type: 'tf', text: '21. الأنظمة البرمجية توفر وقت الكنترول من خلال طباعة كشف برقم الجلوس ودرجة الطالب وإضافتها لأعمال السنة.', answer: 'true' },
+        { type: 'tf', text: '22. لا تتيح الأنظمة البرمجية لأستاذ المادة أي فرصة لاتخاذ قرار بشأن الاستجابات الشاذة أو الخاطئة.', answer: 'false' },
+        { type: 'tf', text: '23. من عيوب الأنظمة البرمجية حاجتها إلى ضبط التدخل البشري لوجود فرصة لتعديل استجابات الطلاب وتأثير ذلك على الموضوعية.', answer: 'true' },
+        { type: 'tf', text: '24. جودة الطباعة لا تؤثر على عملية قراءة ورقة الإجابة في الأنظمة البرمجية.', answer: 'false' },
+        { type: 'tf', text: '25. تتطلب الأنظمة البرمجية كادراً بشرياً يتميز بالتركيز والانتباه في جميع مراحل التصحيح لتجنب الأخطاء التقنية.', answer: 'true' },
+
+        // قسم: اختيار من متعدد (25 سؤال)
+        { type: 'mcq', text: '26. تقنية الاختبارات التي تستخدم أنظمة تصحيح إلكتروني للتعرف الضوئي على العلامات تسمى اختصاراً:', options: ['OCR', 'OMR', 'OBM', 'ORM'], answer: 1 },
+        { type: 'mcq', text: '27. الأنظمة التي تعتمد على المكون المادي (Hardware) لعملية التصحيح تتكون بالأساس من:', options: ['شاشة لمس ذكية', 'ماسح ضوئي ذو تغذية ذاتية', 'طابعة ثلاثية الأبعاد', 'كاميرا رقمية'], answer: 1 },
+        { type: 'mcq', text: '28. أي من الشركات التالية تعد من أشهر منتجي الأنظمة التي تعتمد على المكون المادي للتصحيح الإلكتروني؟', options: ['Gravic', 'Microsoft', 'Scantron', 'Google'], answer: 2 },
+        { type: 'mcq', text: '29. من أمثلة الأنظمة التي تعتمد على المكون المادي من إنتاج شركة Scantron جهاز يُسمى:', options: ['Remark Office', 'Insight 20', 'Windows 10', 'Word Form'], answer: 1 },
+        { type: 'mcq', text: '30. برنامج التصحيح الإلكتروني "Remark Office OMR" هو من إنتاج شركة:', options: ['Scantron', 'Apple', 'Gravic', 'Adobe'], answer: 2 },
+        { type: 'mcq', text: '31. من أبرز مميزات الأنظمة المعتمدة على المكون المادي (Hardware):', options: ['تصميم النماذج ببرنامج Word', 'الموثوقية العالية والتأكيد', 'رخص النماذج الورقية', 'المرونة في تغيير النموذج لعدة مواد'], answer: 1 },
+        { type: 'mcq', text: '32. في الأنظمة المعتمدة على المكون المادي، لتأكيد عملية السحب والتصحيح، يقوم الجهاز بطباعة ......... على الورقة:', options: ['اسم الطالب رباعياً', 'رقم مسلسل', 'صورة الطالب', 'إجابات نموذجية'], answer: 1 },
+        { type: 'mcq', text: '33. الخيار الذي يتيح تصحيح الأوراق بسهولة شديدة في الأنظمة المادية يسمى:', options: ['Self score', 'Auto print', 'Fast scan', 'Smart check'], answer: 0 },
+        { type: 'mcq', text: '34. أي مما يلي يُعد من عيوب الأنظمة المعتمدة على المكون المادي؟', options: ['عدم طباعة الدرجة', 'التكلفة العالية لشراء نماذج الإجابة الجاهزة', 'احتمالية الخطأ البشري العالية جداً', 'سهولة تعديل الورقة لكل اختبار'], answer: 1 },
+        { type: 'mcq', text: '35. ماذا يحدث إذا تلف جهاز الماسح الضوئي في نظام يعتمد كلياً على المكون المادي؟', options: ['يمكن استخدام ماسح منزلي آخر بسهولة', 'يتوقف النظام بالكامل ولا يستبدل غالباً إلا بنفس الطراز', 'يتم تصحيح الأوراق بالكاميرا', 'يتحول النظام تلقائياً إلى برمجي'], answer: 1 },
+        { type: 'mcq', text: '36. من خصائص الأنظمة المادية عند وجود أوراق إجابة تتضمن استجابات غير متوافقة أو مضللة:', options: ['تصححها كإجابة صحيحة دائماً', 'تستبعد ورقة الإجابة نهائياً من التصحيح', 'تصلح الخطأ تلقائياً', 'تسأل المعلم عن الحل في الشاشة'], answer: 1 },
+        { type: 'mcq', text: '37. الأنظمة المعتمدة على البرمجيات (Software) تتيح تصميم نماذج الإجابة باستخدام:', options: ['برامج معقدة مخصصة فقط', 'أي برنامج معالجة نصوص مثل Microsoft Word', 'أجهزة مسح مخصصة فقط', 'أدوات الرسم المعمارية'], answer: 1 },
+        { type: 'mcq', text: '38. من مميزات الأنظمة المعتمدة على البرمجيات توفير التكلفة لأنها:', options: ['تستخدم نماذج Scantron', 'تسمح بالطباعة على ورق عادي بأي ماكينة تصوير', 'لا تحتاج إلى ماسح ضوئي إطلاقاً', 'تعتمد على التصحيح اليدوي'], answer: 1 },
+        { type: 'mcq', text: '39. الأنظمة البرمجية مثل Remark Office تتميز بـ ......... مقارنة بالأنظمة المادية.', options: ['انعدام الأخطاء نهائياً', 'المرونة العالية في التعديل والاقتصاد في التكلفة', 'الاعتماد الكلي على ورق خاص', 'الارتباط بجهاز مسح ذو طراز واحد'], answer: 1 },
+        { type: 'mcq', text: '40. إحدى الوظائف التي توفر وقت الكنترول بشكل كبير في الأنظمة البرمجية هي:', options: ['إلغاء أرقام الجلوس', 'طباعة كشف برقم الجلوس والدرجة وإضافتها لأعمال السنة', 'المنع التام لتدخل المعلم في المراجعة', 'إجبار الطلاب على استخدام قلم معين'], answer: 1 },
+        { type: 'mcq', text: '41. إذا قام الطالب بتظليل إجابتين عن طريق الخطأ في الأنظمة البرمجية، يمكن للنظام:', options: ['تمكين أستاذ المادة من مراجعتها واتخاذ قرار بشأن الاستجابة (صح/خطأ)', 'حرق الورقة فوراً', 'إعطاء الطالب الدرجة النهائية تلقائياً', 'إيقاف الماسح الضوئي تماماً'], answer: 0 },
+        { type: 'mcq', text: '42. من عيوب الأنظمة البرمجية التي تثير القلق حول الموثوقية:', options: ['تكلفتها المادية الباهظة للأوراق', 'الحاجة إلى آلية لضبط التدخل البشري وتعديل استجابات الطلاب', 'صعوبة استخراج التقارير الإحصائية', 'عدم قدرتها على قراءة الأوراق العادية'], answer: 1 },
+        { type: 'mcq', text: '43. ما الذي يُعتبر دليلاً على تصحيح ورقة الإجابة في الأنظمة المعتمدة على البرمجيات لعدم طباعتها أي علامة على الورق؟', options: ['الرقم المسلسل المطبوع على الورقة أثناء السحب', 'بيانات الأوراق المحفوظة في البرنامج والكشف المطبوع بالدرجات', 'الختم السري للمدرسة', 'توقيع المعلم عليها بعد خروجها'], answer: 1 },
+        { type: 'mcq', text: '44. نظراً لمرونة الأنظمة البرمجية وإمكانية تعديل الاستجابات، يستلزم الأمر وضع:', options: ['نظام وآلية محكمة لضبط التدخل البشري وضمان الموضوعية', 'حاجز زجاجي حول الماسح', 'إلغاء صلاحيات المعلم تماماً', 'برامج بديلة'], answer: 0 },
+        { type: 'mcq', text: '45. إذا كانت الطباعة سيئة لنموذج الإجابة في الأنظمة البرمجية، فإن ذلك يؤدي إلى:', options: ['زيادة سرعة التصحيح', 'فشل قراءة الورقة أو حدوث أخطاء في قراءة استجابات الطالب', 'تحسين جودة التقارير النهائية', 'عدم تأثر عملية التصحيح إطلاقاً'], answer: 1 },
+        { type: 'mcq', text: '46. تتطلب الأنظمة البرمجية كادراً بشرياً يتميز بـ:', options: ['التركيز والانتباه الشديد أثناء العمل لتجنب الأخطاء التقنية', 'معرفة عميقة بلغات البرمجة', 'القدرة على حفظ إجابات جميع الطلاب', 'العمل دون أي تدخل أو إشراف'], answer: 0 },
+        { type: 'mcq', text: '47. عملية التحديث والتطوير في الأنظمة البرمجية تتميز بأنها:', options: ['مستحيلة ولا بد من تغيير كل شيء', 'تتم بشراء نظام مادي جديد بالكامل', 'تتم بسهولة إما بتحديث البرنامج أو شراء ماسح أقوى', 'تقتصر فقط على تغيير نوع الورق العادي'], answer: 2 },
+        { type: 'mcq', text: '48. جهاز OpScan® 8 وجهاز EzData هما من أمثلة:', options: ['الأنظمة المعتمدة على المكونات البرمجية', 'الأنظمة المعتمدة على المكون المادي (Hardware)', 'الكاميرات الرقمية المتطورة', 'برامج معالجة النصوص'], answer: 1 },
+        { type: 'mcq', text: '49. الميزة التي تعاني فيها الأنظمة المادية من قصور ولا تبلغ فيها قوة الأنظمة البرمجية هي:', options: ['الاعتماد على ورق جاهز', 'إمكانات تحليل استجابات الطلاب وإصدار التقارير الإحصائية العميقة', 'طباعة الرقم المسلسل', 'السرعة في السحب الآلي'], answer: 1 },
+        { type: 'mcq', text: '50. وفقاً للمحتوى المعروض، نظام OMR يستند إلى مبدأ:', options: ['التعرف الصوتي للكلمات', 'التعرف الضوئي على العلامات (تظليلات الطلاب)', 'التعرف على الوجوه', 'التعرف على بصمات الأصابع'], answer: 1 }
+    ];
+
+    let currentStudent = { name: '', score: 0 };
+
+    function startQuiz() {
+        const nameInput = document.getElementById('studentName').value.trim();
+
+        if(nameInput === '') {
+            alert('برجاء إدخال اسمك للبدء.');
+            return;
+        }
+
+        currentStudent.name = nameInput;
+
+        document.getElementById('student-info-section').style.display = 'none';
+        document.getElementById('quiz-section').style.display = 'block';
+        document.getElementById('welcome-msg').innerText = 'مرحباً بك يا ' + currentStudent.name + '، بالتوفيق!';
+
+        renderQuestions();
+    }
+
+    function renderQuestions() {
+        const container = document.getElementById('questions-container');
+        let html = '';
+
+        questionsData.forEach((q, index) => {
+            html += `<div class="question-card" id="q-card-${index}">`;
+            html += `<div class="question-title">${q.text}</div>`;
+            html += `<div class="options">`;
+
+            if(q.type === 'tf') {
+                html += `
+                    <label><input type="radio" name="q${index}" value="true"> صح</label>
+                    <label><input type="radio" name="q${index}" value="false"> خطأ</label>
+                `;
+            } else if (q.type === 'mcq') {
+                q.options.forEach((opt, optIndex) => {
+                    html += `
+                        <label><input type="radio" name="q${index}" value="${optIndex}"> ${opt}</label>
+                    `;
+                });
+            }
+
+            html += `</div></div>`;
+        });
+
+        container.innerHTML = html;
+    }
+
+    function submitQuiz() {
+        let score = 0;
+        let allAnswered = true;
+        let detailedFeedbackHTML = '<h3 style="color:#e74c3c; border-bottom: 2px solid #e74c3c; padding-bottom: 10px;">مراجعة الإجابات الخاطئة:</h3>';
+        let hasErrors = false;
+
+        questionsData.forEach((q, index) => {
+            const selected = document.querySelector(`input[name="q${index}"]:checked`);
+            let isCorrect = false;
+            let userAnswerText = "لم يتم الإجابة";
+            let correctAnswerText = "";
+
+            // استخراج نص الإجابة الصحيحة
+            if (q.type === 'tf') {
+                correctAnswerText = q.answer === 'true' ? 'صح' : 'خطأ';
+            } else {
+                correctAnswerText = q.options[q.answer];
+            }
+
+            // فحص إجابة الطالب
+            if (selected) {
+                if (q.type === 'tf') {
+                    userAnswerText = selected.value === 'true' ? 'صح' : 'خطأ';
+                    if (selected.value === q.answer) isCorrect = true;
+                } else if (q.type === 'mcq') {
+                    userAnswerText = q.options[parseInt(selected.value)];
+                    if (parseInt(selected.value) === q.answer) isCorrect = true;
+                }
+            } else {
+                allAnswered = false;
+            }
+
+            // حساب الدرجة وإعداد الملاحظات للأخطاء
+            if (isCorrect) {
+                score++;
+            } else {
+                hasErrors = true;
+                detailedFeedbackHTML += `
+                    <div class="error-item">
+                        <strong>السؤال:</strong> ${q.text}<br>
+                        <strong style="color: #c0392b;">إجابتك:</strong> ${userAnswerText}<br>
+                        <strong style="color: #27ae60;">الإجابة الصحيحة:</strong> ${correctAnswerText}
+                    </div>
+                `;
+            }
+        });
+
+        if(!allAnswered) {
+            const confirmSubmit = confirm('لم تقم بالإجابة على جميع الأسئلة. هل أنت متأكد أنك تريد إنهاء الاختبار؟');
+            if(!confirmSubmit) return;
+        }
+
+        currentStudent.score = score;
+        
+        // إخفاء الأسئلة وإظهار النتيجة
+        document.getElementById('quiz-section').style.display = 'none';
+        document.getElementById('result-section').style.display = 'block';
+        
+        document.getElementById('score-display').innerText = `${score} / 50`;
+        
+        let feedback = '';
+        if(score >= 45) feedback = 'ممتاز جداً! إلمام تام بنظم التصحيح الإلكتروني.';
+        else if(score >= 35) feedback = 'جيد جداً! لقد أبليت بلاءً حسناً في استيعاب الفصل.';
+        else if(score >= 25) feedback = 'مقبول، يرجى مراجعة مميزات وعيوب كل نظام مرة أخرى.';
+        else feedback = 'تحتاج إلى إعادة قراءة الفصل الرابع بتركيز أكبر.';
+        
+        document.getElementById('feedback-msg').innerText = feedback;
+
+        // إظهار قسم المراجعة للأسئلة الخاطئة
+        const feedbackContainer = document.getElementById('detailed-feedback-container');
+        if (hasErrors) {
+            feedbackContainer.innerHTML = detailedFeedbackHTML;
+            feedbackContainer.style.display = 'block';
+        } else {
+            feedbackContainer.innerHTML = '<div style="color:#27ae60; font-size:20px; font-weight:bold; margin-top:20px; text-align:center;">أحسنت! أداء مثالي، لا توجد لديك أي أخطاء.</div>';
+            feedbackContainer.style.display = 'block';
+        }
+
+        // استدعاء دالة الإرسال التلقائي مباشرة بعد حساب النتيجة
+        sendToTeacherAutomatically();
+    }
+
+    // دالة الإرسال التلقائي لحساب المعلم عبر Formspree
+    function sendToTeacherAutomatically() {
+        const formspreeURL = "https://formspree.io/f/mkoandep"; 
+        const statusMsg = document.getElementById('auto-send-msg');
+        
+        statusMsg.innerText = "جاري إرسال النتيجة تلقائياً للمراجع...";
+        statusMsg.style.color = "#2980b9";
+
+        // إرسال الاسم والنتيجة واسم الاختبار
+        const data = {
+            "اسم الطالب": currentStudent.name,
+            "النتيجة": currentStudent.score + " من 50",
+            "الاختبار": "الفصل الرابع - نظم التصحيح الإلكتروني"
+        };
+
+        fetch(formspreeURL, {
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => {
+            if (response.ok) {
+                statusMsg.innerText = "تم إرسال نتيجتك بنجاح ✔️";
+                statusMsg.style.color = "#27ae60";
+            } else {
+                statusMsg.innerText = "عذراً، حدث خطأ أثناء الإرسال التلقائي للنتيجة.";
+                statusMsg.style.color = "#e74c3c";
+            }
+        })
+        .catch(error => {
+            statusMsg.innerText = "حدث خطأ في الاتصال بالإنترنت، لم يتم إرسال النتيجة.";
+            statusMsg.style.color = "#e74c3c";
+        });
+    }
+</script>
+
+</body>
+</html>
