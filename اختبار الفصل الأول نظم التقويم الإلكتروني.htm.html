@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار الفصل الأول: نظم التقويم الإلكتروني</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        h1, h2, h3 {
+            text-align: center;
+            color: #2c3e50;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        .question-card {
+            background: #f9f9f9;
+            margin-bottom: 20px;
+            padding: 15px;
+            border-right: 5px solid #3498db;
+            border-radius: 5px;
+        }
+        .question-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+        .options label {
+            display: block;
+            font-weight: normal;
+            margin-bottom: 8px;
+            cursor: pointer;
+        }
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 18px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        .btn:hover {
+            background-color: #2ecc71;
+        }
+        #quiz-section, #result-section {
+            display: none;
+        }
+        .result-box {
+            text-align: center;
+            padding: 30px;
+            background: #e8f8f5;
+            border: 2px solid #27ae60;
+            border-radius: 10px;
+        }
+        .score {
+            font-size: 40px;
+            font-weight: bold;
+            color: #27ae60;
+        }
+        #auto-send-msg {
+            font-weight: bold;
+            margin-top: 20px;
+            font-size: 18px;
+        }
+        /* تصميم قسم التغذية الراجعة */
+        #detailed-feedback-container {
+            margin-top: 30px;
+            text-align: right;
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+        }
+        .error-item {
+            background: #fdf2f2;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            border-right: 5px solid #e74c3c;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>اختبار الفصل الأول: نظم التقويم الإلكتروني (المفهوم والأنواع)</h1>
+    
+    <!-- قسم تسجيل بيانات الطالب -->
+    <div id="student-info-section">
+        <h3>برجاء تسجيل بياناتك لبدء الاختبار</h3>
+        <div class="form-group">
+            <label for="studentName">اسم الطالب الرباعي:</label>
+            <input type="text" id="studentName" required placeholder="أدخل اسمك هنا">
+        </div>
+        <button class="btn" onclick="startQuiz()">ابدأ الاختبار</button>
+    </div>
+
+    <!-- قسم الأسئلة -->
+    <div id="quiz-section">
+        <h2 id="welcome-msg"></h2>
+        <div id="questions-container"></div>
+        <button class="btn" onclick="submitQuiz()">إنهاء الاختبار وإظهار النتيجة</button>
+    </div>
+
+    <!-- قسم النتيجة -->
+    <div id="result-section">
+        <div class="result-box">
+            <h2>اكتمل الاختبار!</h2>
+            <p>نتيجتك هي:</p>
+            <div class="score" id="score-display">0 / 50</div>
+            <p id="feedback-msg"></p>
+            <p id="auto-send-msg"></p>
+        </div>
+        
+        <!-- قسم التغذية الراجعة (إظهار الصح والخطأ) -->
+        <div id="detailed-feedback-container" style="display: none;"></div>
+    </div>
+</div>
+
+<script>
+    // بنك الأسئلة (50 سؤال) - الفصل الأول: نظم التقويم الإلكتروني
+    const questionsData = [
+        // قسم: صح وخطأ (25 سؤال)
+        { type: 'tf', text: '1. التقويم عملية لازمة لأي مجال من محاور الحياة لتحديد مدى تحقيق الأهداف.', answer: 'true' },
+        { type: 'tf', text: '2. التقويم في اللغة مشتق من الفعل (قوّم) بمعنى عدل الشيء وأزال اعوجاجه.', answer: 'true' },
+        { type: 'tf', text: '3. التقييم يعني إزالة الاعوجاج وتعديل الشيء، بينما التقويم يقتصر على بيان القيمة فقط.', answer: 'false' },
+        { type: 'tf', text: '4. يقتصر دور التقويم التربوي المعاصر على إصدار حكم بالنجاح أو الرسوب فقط.', answer: 'false' },
+        { type: 'tf', text: '5. القياس يعطي تقديراً كمياً (رقمياً) للصفة المقاسة.', answer: 'true' },
+        { type: 'tf', text: '6. الاختبار هو أداة أو مجموعة من الأسئلة أو المثيرات تستخدم لقياس التحصيل الدراسي.', answer: 'true' },
+        { type: 'tf', text: '7. التقييم هو إصدار حكم في ضوء معايير معينة مثل إعطاء تقدير (ممتاز، جيد جداً).', answer: 'true' },
+        { type: 'tf', text: '8. التقويم عملية شاملة تتضمن القياس والتقييم بالإضافة إلى اتخاذ إجراءات للعلاج والإصلاح.', answer: 'true' },
+        { type: 'tf', text: '9. التقويم القبلي (المبدئي) يتم إجراؤه في نهاية تدريس المحتوى التعليمي.', answer: 'false' },
+        { type: 'tf', text: '10. التقويم التشخيصي يهدف إلى كشف نواحي القوة والضعف وتحديد صعوبات التعلم.', answer: 'true' },
+        { type: 'tf', text: '11. التقويم التكويني (البنائي) يواكب سير العملية التعليمية منذ بدايتها وحتى نهايتها.', answer: 'true' },
+        { type: 'tf', text: '12. التقويم الختامي (التجميعي) يستخدم لتقديم تغذية راجعة مستمرة وتصحيح الأخطاء أولاً بأول.', answer: 'false' },
+        { type: 'tf', text: '13. التقويم الانتقائي يهدف إلى انتقاء واختيار أفضل مدخلات وعمليات منظومة التعليم.', answer: 'true' },
+        { type: 'tf', text: '14. التقويم التتبعي يهدف إلى تتبع مخرجات العملية التعليمية بعد انتهائها وانخراط الخريجين في سوق العمل.', answer: 'true' },
+        { type: 'tf', text: '15. التقويم العلاجي يهدف إلى اتخاذ قرارات وإجراءات إصلاحية لمواطن القصور.', answer: 'true' },
+        { type: 'tf', text: '16. التقويم معياري المرجع يقارن أداء الطالب بأداء مجموعة من أقرانه.', answer: 'true' },
+        { type: 'tf', text: '17. التقويم محكي المرجع يعتمد على مقارنة أداء الطالب بمستوى أداء ثابت يجب الوصول إليه (محك).', answer: 'true' },
+        { type: 'tf', text: '18. التقويم ذاتي المرجع يقارن فيه الفرد بأدائه السابق لمعرفة مدى التقدم الذي أحرزه.', answer: 'true' },
+        { type: 'tf', text: '19. التقويم الإلكتروني يعتمد على استخدام شبكات الحاسب والوسائط المتعددة في تقييم أداء الطلاب.', answer: 'true' },
+        { type: 'tf', text: '20. من مميزات التقويم الإلكتروني توفير الوقت والجهد والتكاليف المادية للمطابع والورق.', answer: 'true' },
+        { type: 'tf', text: '21. التقويم الإلكتروني يفتقر إلى المرونة ولا يمكن استخدامه في أي وقت ومكان.', answer: 'false' },
+        { type: 'tf', text: '22. ضعف البنية التحتية التقنية لا يمثل أي عائق أمام تطبيق التقويم الإلكتروني.', answer: 'false' },
+        { type: 'tf', text: '23. الموضوعية كخاصية للتقويم تعني ألا تتأثر عملية التقويم بالعوامل الذاتية والشخصية.', answer: 'true' },
+        { type: 'tf', text: '24. الشمولية في التقويم تعني أن يشمل جميع جوانب النمو المعرفية والوجدانية والمهارية.', answer: 'true' },
+        { type: 'tf', text: '25. الصدق يعني أن الاختبار يعطي نتائج متقاربة جداً إذا أعيد تطبيقه في نفس الظروف.', answer: 'false' },
+
+        // قسم: اختيار من متعدد (25 سؤال)
+        { type: 'mcq', text: '26. العملية التي تعطي قيمة رقمية أو كمية لصفة من الصفات تسمى:', options: ['التقييم', 'التقويم', 'القياس', 'الاختبار'], answer: 2 },
+        { type: 'mcq', text: '27. تحديد قيمة الشيء بالاستناد إلى معيار معين (مثل جيد، ممتاز) بدون إصدار قرار علاج يسمى:', options: ['القياس', 'التقييم', 'التقويم', 'الاختبار'], answer: 1 },
+        { type: 'mcq', text: '28. العملية الشاملة التي تتضمن القياس والتقييم بالإضافة إلى اتخاذ إجراءات للعلاج والإصلاح هي:', options: ['التقييم', 'القياس', 'الاختبار', 'التقويم'], answer: 3 },
+        { type: 'mcq', text: '29. التقويم الذي يتم قبل البدء في العملية التعليمية لتحديد مستوى استعداد الطلاب يسمى:', options: ['التكويني', 'الختامي', 'القبلي', 'التتبعي'], answer: 2 },
+        { type: 'mcq', text: '30. وظيفة تتلائم مع التقويم القبلي لتحديد مسلك ملائم لقدرات الطالب (هل سيدرس المقرر أم لا) تسمى:', options: ['التعديل', 'التوجيه', 'المصادقة', 'التشخيص'], answer: 1 },
+        { type: 'mcq', text: '31. التقويم الذي يجرى أثناء سير العملية التعليمية لتقديم تغذية راجعة مستمرة وتعديل المسار يسمى:', options: ['التقويم التجميعي', 'التقويم البنائي (التكويني)', 'التقويم القبلي', 'التقويم التتبعي'], answer: 1 },
+        { type: 'mcq', text: '32. التقويم الذي يتم في نهاية البرنامج التعليمي لاتخاذ قرارات بالنجاح أو الرسوب هو التقويم:', options: ['التشخيصي', 'التكويني', 'القبلي', 'الختامي (التجميعي)'], answer: 3 },
+        { type: 'mcq', text: '33. التقويم الذي يقارن درجة الطالب بمتوسط درجات زملائه في نفس المجموعة يسمى:', options: ['محكي المرجع', 'ذاتي المرجع', 'معياري المرجع', 'موضوعي المرجع'], answer: 2 },
+        { type: 'mcq', text: '34. التقويم الذي يتم فيه تحديد درجة معينة كشرط للنجاح (مثل 60 من 100) يسمى:', options: ['محكي المرجع', 'معياري المرجع', 'ذاتي المرجع', 'جماعي المرجع'], answer: 0 },
+        { type: 'mcq', text: '35. مقارنة أداء الطالب الحالي بأدائه في اختبار سابق لمعرفة مدى تطوره يعتبر تقويماً:', options: ['محكي المرجع', 'معياري المرجع', 'ذاتي المرجع', 'جماعي المرجع'], answer: 2 },
+        { type: 'mcq', text: '36. التقويم الذي يهدف للتحقق من جودة مخرجات التعلم للخريجين في سوق العمل هو:', options: ['القبلي', 'التكويني', 'الختامي', 'التتبعي'], answer: 3 },
+        { type: 'mcq', text: '37. من خصائص التقويم الجيد ألا يتأثر بالعوامل الشخصية والذاتية للمصحح، ويسمى ذلك:', options: ['الشمولية', 'الاستمرارية', 'الموضوعية', 'الصدق'], answer: 2 },
+        { type: 'mcq', text: '38. الخاصية التي تعني أن الاختبار يقيس فعلاً ما صمم لقياسه ولا يقيس شيئاً آخر هي:', options: ['الثبات', 'الصدق', 'التمييز', 'الموضوعية'], answer: 1 },
+        { type: 'mcq', text: '39. الخاصية التي تعني إعطاء نفس النتائج تقريباً إذا أعيد تطبيق الاختبار في ظروف مماثلة هي:', options: ['الصدق', 'الثبات', 'الشمولية', 'التقنين'], answer: 1 },
+        { type: 'mcq', text: '40. الخطوة الإجرائية الأولى في عملية التقويم التربوي هي:', options: ['إعداد أدوات القياس', 'تنفيذ التقويم', 'تحديد أهداف التقويم', 'تحليل البيانات'], answer: 2 },
+        { type: 'mcq', text: '41. توظيف شبكات الحاسب والبرمجيات في جمع وتحليل استجابات الطلاب لتقييم أدائهم يسمى:', options: ['التقويم التقليدي', 'القياس النفسي', 'التقويم الإلكتروني', 'الاختبار الورقي'], answer: 2 },
+        { type: 'mcq', text: '42. من أهم مميزات التقويم الإلكتروني:', options: ['الاستغناء تماماً عن المعلم', 'صعوبة الاستخدام', 'توفير الوقت والجهد والتكاليف', 'تأخر ظهور النتائج'], answer: 2 },
+        { type: 'mcq', text: '43. من معوقات وتحديات تطبيق التقويم الإلكتروني:', options: ['سرعة التصحيح', 'ضعف البنية التحتية التقنية بالمدارس', 'سهولة الحصول على تقارير', 'المرونة في الوقت'], answer: 1 },
+        { type: 'mcq', text: '44. احتمالية الغش وانتحال شخصية ممتحن آخر تعتبر من:', options: ['مميزات التقويم الإلكتروني', 'خصائص التقويم الجيد', 'تحديات ومعوقات التقويم الإلكتروني', 'أهداف القياس'], answer: 2 },
+        { type: 'mcq', text: '45. وظيفة التقويم التي تتعلق باتخاذ التدابير العلاجية وتدارك مواطن الخلل تسمى الوظيفة:', options: ['التوجيهية', 'التصحيحية (الاستدراكية)', 'التقديرية', 'التتبعية'], answer: 1 },
+        { type: 'mcq', text: '46. "إصدار حكم على الطالب بأنه ضعيف ثم محاولة علاجه وتزويده بتوجيهات وقائية" يشير إلى:', options: ['القياس', 'الاختبار', 'التقييم', 'التقويم'], answer: 3 },
+        { type: 'mcq', text: '47. أداة التقويم التي تعتمد على الملاحظة للأداء العملي وتتضمن مستويات أداء تسمى:', options: ['الاختبار التحريري', 'سلم التقدير اللفظي', 'السجل القصصي', 'التقويم الشفهي'], answer: 1 },
+        { type: 'mcq', text: '48. تقديم تغذية راجعة مستمرة للمتعلم لتحسين مسار التعلم من وظائف التقويم:', options: ['الختامي', 'التكويني (البنائي)', 'التتبعي', 'الانتقائي'], answer: 1 },
+        { type: 'mcq', text: '49. إجراء الاختبارات باستخدام الورقة والقلم يعتبر من أشكال التقويم:', options: ['الشفهي', 'التحريري', 'العملي', 'المصور'], answer: 1 },
+        { type: 'mcq', text: '50. يعبر عن نتيجة القياس دائماً بـ:', options: ['أوصاف لفظية', 'قرارات علاجية', 'أرقام وقيم كمية', 'خطط مستقبلية'], answer: 2 }
+    ];
+
+    let currentStudent = { name: '', score: 0 };
+
+    function startQuiz() {
+        const nameInput = document.getElementById('studentName').value.trim();
+
+        if(nameInput === '') {
+            alert('برجاء إدخال اسمك للبدء.');
+            return;
+        }
+
+        currentStudent.name = nameInput;
+
+        document.getElementById('student-info-section').style.display = 'none';
+        document.getElementById('quiz-section').style.display = 'block';
+        document.getElementById('welcome-msg').innerText = 'مرحباً بك يا ' + currentStudent.name + '، بالتوفيق!';
+
+        renderQuestions();
+    }
+
+    function renderQuestions() {
+        const container = document.getElementById('questions-container');
+        let html = '';
+
+        questionsData.forEach((q, index) => {
+            html += `<div class="question-card" id="q-card-${index}">`;
+            html += `<div class="question-title">${q.text}</div>`;
+            html += `<div class="options">`;
+
+            if(q.type === 'tf') {
+                html += `
+                    <label><input type="radio" name="q${index}" value="true"> صح</label>
+                    <label><input type="radio" name="q${index}" value="false"> خطأ</label>
+                `;
+            } else if (q.type === 'mcq') {
+                q.options.forEach((opt, optIndex) => {
+                    html += `
+                        <label><input type="radio" name="q${index}" value="${optIndex}"> ${opt}</label>
+                    `;
+                });
+            }
+
+            html += `</div></div>`;
+        });
+
+        container.innerHTML = html;
+    }
+
+    function submitQuiz() {
+        let score = 0;
+        let allAnswered = true;
+        let detailedFeedbackHTML = '<h3 style="color:#e74c3c; border-bottom: 2px solid #e74c3c; padding-bottom: 10px;">مراجعة الإجابات الخاطئة:</h3>';
+        let hasErrors = false;
+
+        questionsData.forEach((q, index) => {
+            const selected = document.querySelector(`input[name="q${index}"]:checked`);
+            let isCorrect = false;
+            let userAnswerText = "لم يتم الإجابة";
+            let correctAnswerText = "";
+
+            // استخراج نص الإجابة الصحيحة
+            if (q.type === 'tf') {
+                correctAnswerText = q.answer === 'true' ? 'صح' : 'خطأ';
+            } else {
+                correctAnswerText = q.options[q.answer];
+            }
+
+            // فحص إجابة الطالب
+            if (selected) {
+                if (q.type === 'tf') {
+                    userAnswerText = selected.value === 'true' ? 'صح' : 'خطأ';
+                    if (selected.value === q.answer) isCorrect = true;
+                } else if (q.type === 'mcq') {
+                    userAnswerText = q.options[parseInt(selected.value)];
+                    if (parseInt(selected.value) === q.answer) isCorrect = true;
+                }
+            } else {
+                allAnswered = false;
+            }
+
+            // حساب الدرجة وإعداد الملاحظات للأخطاء
+            if (isCorrect) {
+                score++;
+            } else {
+                hasErrors = true;
+                detailedFeedbackHTML += `
+                    <div class="error-item">
+                        <strong>السؤال:</strong> ${q.text}<br>
+                        <strong style="color: #c0392b;">إجابتك:</strong> ${userAnswerText}<br>
+                        <strong style="color: #27ae60;">الإجابة الصحيحة:</strong> ${correctAnswerText}
+                    </div>
+                `;
+            }
+        });
+
+        if(!allAnswered) {
+            const confirmSubmit = confirm('لم تقم بالإجابة على جميع الأسئلة. هل أنت متأكد أنك تريد إنهاء الاختبار؟');
+            if(!confirmSubmit) return;
+        }
+
+        currentStudent.score = score;
+        
+        // إخفاء الأسئلة وإظهار النتيجة
+        document.getElementById('quiz-section').style.display = 'none';
+        document.getElementById('result-section').style.display = 'block';
+        
+        document.getElementById('score-display').innerText = `${score} / 50`;
+        
+        let feedback = '';
+        if(score >= 45) feedback = 'ممتاز جداً! أداء رائع.';
+        else if(score >= 35) feedback = 'جيد جداً! لقد أبليت بلاءً حسناً.';
+        else if(score >= 25) feedback = 'مقبول، ولكن يمكنك مراجعة الفصل مرة أخرى.';
+        else feedback = 'تحتاج إلى إعادة مذاكرة الفصل جيداً.';
+        
+        document.getElementById('feedback-msg').innerText = feedback;
+
+        // إظهار قسم المراجعة للأسئلة الخاطئة
+        const feedbackContainer = document.getElementById('detailed-feedback-container');
+        if (hasErrors) {
+            feedbackContainer.innerHTML = detailedFeedbackHTML;
+            feedbackContainer.style.display = 'block';
+        } else {
+            feedbackContainer.innerHTML = '<div style="color:#27ae60; font-size:20px; font-weight:bold; margin-top:20px; text-align:center;">أحسنت! أداء مثالي، لا توجد لديك أي أخطاء.</div>';
+            feedbackContainer.style.display = 'block';
+        }
+
+        // استدعاء دالة الإرسال التلقائي مباشرة بعد حساب النتيجة
+        sendToTeacherAutomatically();
+    }
+
+    // دالة الإرسال التلقائي لحساب المعلم عبر Formspree
+    function sendToTeacherAutomatically() {
+        const formspreeURL = "https://formspree.io/f/mkoandep"; 
+        const statusMsg = document.getElementById('auto-send-msg');
+        
+        // إظهار رسالة تفيد بأنه جاري الإرسال
+        statusMsg.innerText = "جاري إرسال النتيجة تلقائياً للمراجع...";
+        statusMsg.style.color = "#2980b9";
+
+        // إرسال الاسم والنتيجة واسم الاختبار
+        const data = {
+            "اسم الطالب": currentStudent.name,
+            "النتيجة": currentStudent.score + " من 50",
+            "الاختبار": "الفصل الأول - نظم التقويم الإلكتروني"
+        };
+
+        fetch(formspreeURL, {
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => {
+            if (response.ok) {
+                statusMsg.innerText = "تم إرسال نتيجتك بنجاح ✔️";
+                statusMsg.style.color = "#27ae60";
+            } else {
+                statusMsg.innerText = "عذراً، حدث خطأ أثناء الإرسال التلقائي للنتيجة.";
+                statusMsg.style.color = "#e74c3c";
+            }
+        })
+        .catch(error => {
+            statusMsg.innerText = "حدث خطأ في الاتصال بالإنترنت، لم يتم إرسال النتيجة.";
+            statusMsg.style.color = "#e74c3c";
+        });
+    }
+</script>
+
+</body>
+</html>
